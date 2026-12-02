@@ -1,6 +1,6 @@
 {
-  "name": "IMEI Kerja",
-  "short_name": "IMEI Kerja",
+  "name": "Cek IMEI",
+  "short_name": "Cek IMEI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

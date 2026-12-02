@@ -34,6 +34,22 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid va
 .add{width:100%;height:40px;border-style:dashed;font-size:14px;margin-bottom:8px;background:var(--card)}
 .rw{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .rw:first-child{border-top:0}
+.rc{display:block;padding:12px 0}
+.rc .tp{display:flex;align-items:center;gap:8px}
+.rc .no{font-size:20px}
+.rc .pl{font-size:12px;padding:3px 8px}
+.rc .bt{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;margin-top:10px}
+.rc .bt button{height:46px;font-size:16px;font-weight:600;border-radius:10px}
+#pSiap .no{font-size:17px}
+#pSiap .ic{width:40px;height:40px;font-size:17px}
+#pSiap .rw{padding:8px 0}
+body{font-size:16px}
+h1{font-size:23px}
+a.xl{font-size:14px;padding:10px 13px}
+.add{height:46px;font-size:15px}
+.note{font-size:14px}
+#cp5{height:36px;font-size:13px}
+.tabs button{font-size:13px}
 .no{font:400 15px "JetBrains Mono",ui-monospace,monospace;flex:1;white-space:nowrap;letter-spacing:.01em}
 .no span{color:var(--faint)}.no b{font-weight:600}
 .pl{font:600 10px Inter,sans-serif;padding:2px 6px;border-radius:99px;background:var(--g4bg);color:var(--mut)}
@@ -86,6 +102,7 @@ textarea{width:100%;height:150px;font:16px/1.5 "JetBrains Mono",ui-monospace,mon
     <button class="add" data-go="input">+ Input IMEI</button>
     <div class="note" id="noteCek"></div>
     <div class="card" id="lCek"></div>
+    <div class="note" id="more" style="margin-top:8px"></div>
   </section>
 
   <section id="pSiap" class="hide">
@@ -183,7 +200,10 @@ function render(){
   $('nCek').textContent=cek.length;$('nSiap').textContent=siap.length;
   $('tCek').textContent=`Cek IMEI (${cek.length})`;$('tSiap').textContent=`Siap Pakai (${siap.length})`;
   if(page==='cek'){rNote('cek');
-    $('lCek').innerHTML=cek.length?cek.map(([x,i])=>`<div class="rw">${num(x.n)}${pl(x.g)}<button class="ic" data-a="cp" data-i="${i}" aria-label="Salin">⧉</button><button class="fr" data-a="fresh" data-i="${i}">Fresh</button><button class="bd" data-a="bad" data-i="${i}">Bad</button></div>`).join('')
+    const show=cek.slice(0,5),rest=cek.length-show.length;
+    $('more').innerHTML=cek.length?`<span>${rest?`Menampilkan 5 dari ${cek.length} · sisa ${rest} di antrian`:`${cek.length} IMEI terakhir`}</span><button id="cp5">Salin ${show.length} IMEI</button>`:'';
+    const c5=$('cp5');if(c5)c5.onclick=async()=>{try{await navigator.clipboard.writeText(show.map(([x])=>x.n).join('\n'));toast(show.length+' IMEI disalin')}catch(e){toast('Gagal menyalin')}};
+    $('lCek').innerHTML=show.length?show.map(([x,i])=>`<div class="rw rc"><div class="tp">${num(x.n)}${pl(x.g)}</div><div class="bt"><button data-a="cp" data-i="${i}" aria-label="Salin">⧉</button><button class="fr" data-a="fresh" data-i="${i}">Fresh</button><button class="bd" data-a="bad" data-i="${i}">Bad</button></div></div>`).join('')
       :`<div class="empty">Belum ada IMEI untuk dicek.<br>Tap “+ Input IMEI” untuk menambahkan.</div>`}
   if(page==='siap'){rNote('siap');
     $('lSiap').innerHTML=siap.length?siap.map(([x,i])=>`<div class="rw">${num(x.n)}${pl(x.g)}<button class="ic gh" data-a="reset" data-i="${i}" aria-label="Kembalikan ke Cek IMEI">↩</button><button class="ic" data-a="cp" data-i="${i}" aria-label="Salin">⧉</button><button class="ic dn" data-a="use" data-i="${i}" aria-label="Sudah dipakai">✓</button></div>`).join('')
